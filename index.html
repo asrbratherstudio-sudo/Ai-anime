@@ -1,0 +1,188 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ANIME AI - Video Studio</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:#090b13;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+header{
+  height:65px;
+  padding:0 18px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid #25283a;
+  background:#10121d;
+}
+.logo{font-size:21px;font-weight:900;color:#a78bfa}
+.logo span{color:white}
+.menu{color:#aaa;font-size:13px}
+main{max-width:850px;margin:auto;padding:25px 16px}
+h1{font-size:28px;margin-bottom:8px}
+.subtitle{color:#9296aa;font-size:14px;margin-bottom:25px}
+.tabs{display:flex;gap:10px;margin-bottom:20px}
+.tab{
+ flex:1;padding:13px 5px;border:1px solid #303348;
+ border-radius:10px;background:#151827;color:#aaa;
+ font-size:13px;font-weight:bold;cursor:pointer
+}
+.tab.active{background:#6d48d9;color:white;border-color:#8c69ff}
+.panel{
+ background:#121522;border:1px solid #292d42;
+ border-radius:15px;padding:18px;margin-bottom:17px
+}
+.label{font-size:14px;font-weight:bold;margin-bottom:12px}
+textarea{
+ width:100%;height:125px;background:#0b0e19;
+ border:1px solid #303449;border-radius:10px;
+ padding:14px;color:white;font-size:14px;
+ resize:vertical;outline:none
+}
+textarea:focus{border-color:#9775ff}
+.upload{
+ border:1px dashed #6655a0;border-radius:12px;
+ padding:25px 10px;text-align:center;cursor:pointer;
+ color:#aaa;font-size:13px
+}
+.upload strong{display:block;color:#c4a9ff;margin:8px}
+#preview{max-width:100%;max-height:220px;margin-top:12px;border-radius:9px;display:none}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+select{
+ width:100%;padding:12px;background:#0b0e19;
+ color:white;border:1px solid #303449;border-radius:9px;
+ margin-top:9px
+}
+.generate{
+ width:100%;padding:16px;border:0;border-radius:11px;
+ background:linear-gradient(100deg,#7045d8,#a04cdb);
+ color:white;font-size:16px;font-weight:bold;cursor:pointer
+}
+.note{color:#777f96;font-size:11px;text-align:center;margin-top:12px}
+#status{color:#c4a9ff;text-align:center;margin-top:15px;font-size:13px}
+footer{text-align:center;padding:25px;color:#656a7e;font-size:12px}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">ANIME <span>AI</span></div>
+ <div class="menu">AI VIDEO STUDIO</div>
+</header>
+
+<main>
+ <h1>Create Your Video</h1>
+ <p class="subtitle">Turn your imagination into cinematic videos.</p>
+
+ <div class="tabs">
+  <button class="tab active" onclick="setMode('text',this)">Text to Video</button>
+  <button class="tab" onclick="setMode('image',this)">Image to Video</button>
+ </div>
+
+ <section class="panel">
+  <div class="label">Describe your video</div>
+  <textarea id="prompt" placeholder="Describe your cinematic scene..."></textarea>
+ </section>
+
+ <section class="panel" id="uploadPanel" style="display:none">
+  <div class="label">Upload reference image</div>
+  <label class="upload">
+   <div style="font-size:28px">＋</div>
+   <strong>Choose an image</strong>
+   PNG, JPG or WEBP
+   <input type="file" id="imageInput" accept="image/png,image/jpeg,image/webp" hidden>
+   <img id="preview">
+  </label>
+ </section>
+
+ <section class="panel">
+  <div class="label">Generation Settings</div>
+  <div class="settings">
+   <div>
+    <label>Duration</label>
+    <select id="duration">
+     <option>5 Seconds</option>
+     <option>10 Seconds</option>
+    </select>
+   </div>
+   <div>
+    <label>Aspect Ratio</label>
+    <select id="ratio">
+     <option>16:9</option>
+     <option>9:16</option>
+     <option>1:1</option>
+    </select>
+   </div>
+   <div>
+    <label>Style</label>
+    <select id="style">
+     <option>Anime</option>
+     <option>Cinematic</option>
+     <option>Realistic</option>
+     <option>Fantasy</option>
+    </select>
+   </div>
+   <div>
+    <label>Quality</label>
+    <select id="quality">
+     <option>Standard</option>
+     <option>High</option>
+    </select>
+   </div>
+  </div>
+ </section>
+
+ <button class="generate" onclick="generateVideo()">✦ Generate Video</button>
+ <p class="note">AI generation API connection is required to generate real videos.</p>
+ <div id="status"></div>
+</main>
+
+<footer>ANIME AI © 2026 — Create Beyond Imagination</footer>
+
+<script>
+let mode = 'text';
+
+function setMode(value,button){
+ mode=value;
+ document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+ button.classList.add('active');
+ document.getElementById('uploadPanel').style.display=
+ value==='image'?'block':'none';
+}
+
+document.getElementById('imageInput').addEventListener('change',function(){
+ const file=this.files[0];
+ if(!file)return;
+ const img=document.getElementById('preview');
+ img.src=URL.createObjectURL(file);
+ img.style.display='block';
+});
+
+function generateVideo(){
+ const prompt=document.getElementById('prompt').value.trim();
+ const file=document.getElementById('imageInput').files[0];
+ const status=document.getElementById('status');
+
+ if(!prompt){
+  status.textContent='Please describe your video first.';
+  return;
+ }
+ if(mode==='image'&&!file){
+  status.textContent='Please upload a reference image.';
+  return;
+ }
+ status.textContent='Interface ready! Connect a video generation API to start generating real videos.';
+}
+</script>
+
+</body>
+</html>
